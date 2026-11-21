@@ -47,33 +47,35 @@ def _metadata_row(metadata, record_id, focal_country):
     return _merge_rows(candidates[0][1]) if candidates else None
 
 
-def _rows_from_combined_json(path):
-    with path.open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def _rows_from_jsonl(path, analysis, metadata):
+def _rows_from_raw_objects(objects, path, analysis, metadata):
     rows = []
-    with path.open(encoding="utf-8-sig") as f:
-        for line_number, line in enumerate(f, 1):
-            if not line.strip():
-                continue
-            obj = json.loads(line)
-            record_id = obj.get("record_id", "")
-            focal_country = obj.get("focal_country", "")
-            metadata_row = _metadata_row(metadata, record_id, focal_country)
-            if metadata_row is None:
-                print(f"WARNING: {path.name}:{line_number} {record_id} not found in works metadata", file=sys.stderr)
-                metadata_row = {"id": record_id}
-            row = dict(metadata_row)
-            row.update({
-                "source_file": path.name,
-                "record_id": record_id,
-                "focal_country": focal_country,
-            })
-            row.update(_sentiment_fields(obj) if analysis == "sentiment" else _theme_fields(obj))
-            rows.append(row)
+    for obj in objects:
+        record_id = obj.get("record_id", "")
+        focal_country = obj.get("focal_country", "")
+        metadata_row = _metadata_row(metadata, record_id, focal_country)
+        if metadata_row is None:
+            print(f"WARNING: {path.name} {record_id} not found in works metadata", file=sys.stderr)
+            metadata_row = {"id": record_id}
+        row = dict(metadata_row)
+        row.update({
+            "source_file": path.name,
+            "record_id": record_id,
+            "focal_country": focal_country,
+        })
+        row.update(_sentiment_fields(obj) if analysis == "sentiment" else _theme_fields(obj))
+        rows.append(row)
     return rows
+
+
+def _load_rows(path, analysis, metadata):
+    with path.open(encoding="utf-8-sig") as f:
+        if path.suffix == ".jsonl":
+            objects = [json.loads(line) for line in f if line.strip()]
+            return _rows_from_raw_objects(objects, path, analysis, metadata)
+        data = json.load(f)
+    if isinstance(data, dict):
+        return _rows_from_raw_objects(list(data.values()), path, analysis, metadata)
+    return data
 
 
 def merge(analysis, runs, output_csv):
@@ -83,10 +85,7 @@ def merge(analysis, runs, output_csv):
 
     all_rows = []
     for label, path in runs:
-        if path.suffix == ".jsonl":
-            rows = _rows_from_jsonl(path, analysis, metadata)
-        else:
-            rows = _rows_from_combined_json(path)
+        rows = _load_rows(path, analysis, metadata)
         grouped = {}
         for row in rows:
             grouped.setdefault(key(row), []).append(row)
@@ -135,7 +134,7 @@ def main():
         type=_parse_run,
         action="append",
         required=True,
-        help="LABEL=PATH; PATH is a raw .jsonl of model outputs or a combined .json from outputs_combine_v3.py. Repeatable.",
+        help="LABEL=PATH; PATH is a raw .jsonl of model outputs, a .json dict of raw outputs keyed by record ID, or a combined .json from outputs_combine_v3.py. Repeatable.",
     )
     parser.add_argument("--output-csv", type=Path)
     args = parser.parse_args()
