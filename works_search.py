@@ -37,8 +37,8 @@ KEYWORDS = [
     "russia",
     "turkey",
     "iran",
-    #"palestine",
-    #"(\"england\" OR \"united kingdom\" OR \"britain\")",
+    "palestine",
+    "(\"england\" OR \"united kingdom\" OR \"britain\")",
 ]
 
 OUTPUT_BASE_DIR.mkdir(exist_ok=True)
