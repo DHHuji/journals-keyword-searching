@@ -116,6 +116,12 @@ def _extract_data_from_json(json_data, journal_mapping, existing_doi_follows, ll
         row['has_llm'] = row['id'] in llm_work_ids
         row['title'] = item.get('title', '')
         row['publication_date'] = item.get('publication_date', '')
+        row['work_type'] = item.get('type', '')
+
+        biblio = item.get('biblio') or {}
+        first_page = biblio.get('first_page') or ''
+        last_page = biblio.get('last_page') or ''
+        row['pages'] = f'{first_page}-{last_page}' if first_page and last_page and first_page != last_page else first_page or last_page
 
         primary_location = item.get('primary_location', {})
         source = primary_location.get('source', {}) if primary_location else {}
