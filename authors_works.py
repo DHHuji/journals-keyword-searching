@@ -1,6 +1,7 @@
 import asyncio
 import csv
 import json
+import os
 import re
 import tempfile
 from pathlib import Path
@@ -23,6 +24,7 @@ CONCURRENCY = 5
 RATE_LIMIT = 10
 REQUEST_TIMEOUT_SECONDS = 60
 MAX_RETRIES = 3
+OPENALEX_API_KEY = os.environ["OPENALEX_API_KEY"]
 
 
 class RateLimitError(Exception):
@@ -260,7 +262,8 @@ async def fetch_author_works(session, author_id, rate_limiter):
     params = {
         'filter': f'author.id:{author_id}',
         'per-page': 200,
-        'mailto': 'reallyliri@gmail.com'
+        'mailto': 'reallyliri@gmail.com',
+        'api_key': OPENALEX_API_KEY,
     }
 
     all_works = []

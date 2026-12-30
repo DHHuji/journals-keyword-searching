@@ -15,7 +15,7 @@ JOURNALS_INPUT = "journals.csv"
 CONCURRENCY = 1
 RATE_LIMIT = 10  # per second
 OUTPUT_BASE_DIR = Path("search_results")
-OPENALEX_API_KEY = os.environ.get("OPENALEX_API_KEY")
+OPENALEX_API_KEY = os.environ["OPENALEX_API_KEY"]
 KEYWORDS = [
     "israel",
     "australia",

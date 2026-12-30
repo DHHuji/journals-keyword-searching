@@ -1,5 +1,6 @@
 import asyncio
 import csv
+import os
 import sys
 
 import aiohttp
@@ -10,6 +11,7 @@ OUTPUT_FILE = "journal_stats.csv"
 FROM_YEAR = 1940
 CONCURRENCY = 1
 RATE_LIMIT = 10
+OPENALEX_API_KEY = os.environ["OPENALEX_API_KEY"]
 REQUIRE_AUTHORS = False
 SEARCH_PHRASES = [
     None,
@@ -50,7 +52,8 @@ async def fetch_stats(session, source_id, phrase, rate_limiter):
         params = {
             'filter': filter_param,
             'group_by': 'publication_year',
-            'mailto': 'reallyliri@gmail.com'
+            'mailto': 'reallyliri@gmail.com',
+            'api_key': OPENALEX_API_KEY,
         }
 
         async with session.get(url, params=params) as response:

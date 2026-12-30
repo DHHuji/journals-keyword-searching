@@ -1,5 +1,6 @@
 import asyncio
 import csv
+import os
 import sys
 
 import aiohttp
@@ -12,6 +13,7 @@ CONCURRENCY = 5
 MAX_RETRIES = 5
 OPENALEX_API_URL = "https://api.openalex.org/works"
 OPENALEX_MAILTO = "reallyliri@gmail.com"
+OPENALEX_API_KEY = os.environ["OPENALEX_API_KEY"]
 
 
 def _load_journals():
@@ -60,6 +62,7 @@ async def _fetch_year_counts(session, source_id):
         "filter": f"primary_location.source.id:{source_id}",
         "group_by": "publication_year",
         "mailto": OPENALEX_MAILTO,
+        "api_key": OPENALEX_API_KEY,
     }
 
     for attempt in range(MAX_RETRIES):

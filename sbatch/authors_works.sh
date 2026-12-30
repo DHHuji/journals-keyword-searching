@@ -5,5 +5,5 @@
 #SBATCH -e sync_logs/authors_works.err
 #SBATCH -o sync_logs/authors_works.out
 
-PYTHONPATH="${SRC_DIR}" uv run authors_works.py
+PYTHONPATH="${SRC_DIR}" uv run --env-file .env authors_works.py
 
